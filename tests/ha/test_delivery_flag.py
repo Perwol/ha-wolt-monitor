@@ -2,7 +2,7 @@
 
 from unittest.mock import AsyncMock, patch
 
-from ha_helpers import MockConfigEntry
+from ha_helpers import MockConfigEntry, device_identifiers
 
 from custom_components.wolt_monitor.api import OrderResult
 from custom_components.wolt_monitor.auth import TokenReply
@@ -29,7 +29,7 @@ async def test_delivery_flag_real_platform_tristate_and_cleanup(hass):
     coordinator = entry.runtime_data
     flag = coordinator.entities["latest_order_delivery_in_progress"]
     assert flag.unique_id == f"{entry.entry_id}_latest_order_delivery_in_progress"
-    assert flag.device_info["identifiers"] == {("wolt_monitor", entry.entry_id)}
+    assert device_identifiers(flag.device_info) == {("wolt_monitor", entry.entry_id)}
     assert flag.entity_description.translation_key == "latest_order_delivery_in_progress"
 
     for value, expected in [
