@@ -3,7 +3,7 @@
 from unittest.mock import AsyncMock, patch
 
 import pytest
-from ha_helpers import MockConfigEntry
+from ha_helpers import MockConfigEntry, device_identifiers
 
 from custom_components.wolt_monitor.api import OrderResult
 from custom_components.wolt_monitor.auth import TokenReply
@@ -40,7 +40,7 @@ async def test_loaded_reauth_resets_runtime_preserves_identity_and_closes_old_cl
         await hass.async_block_till_done()
         old = entry.runtime_data
         before = {
-            key: (sensor.unique_id, sensor.entity_id, sensor.device_info["identifiers"])
+            key: (sensor.unique_id, sensor.entity_id, device_identifiers(sensor.device_info))
             for key, sensor in old.entities.items()
         }
         assert old.runtime.retention_deadline is not None
@@ -72,7 +72,7 @@ async def test_loaded_reauth_resets_runtime_preserves_identity_and_closes_old_cl
             assert current.runtime.sources["order"].consecutive_errors == 0
             assert current.data["status"] == "no_active_order"
             after = {
-                key: (sensor.unique_id, sensor.entity_id, sensor.device_info["identifiers"])
+                key: (sensor.unique_id, sensor.entity_id, device_identifiers(sensor.device_info))
                 for key, sensor in current.entities.items()
             }
             assert after == before

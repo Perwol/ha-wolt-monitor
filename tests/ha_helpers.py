@@ -10,4 +10,11 @@ else:
         async_fire_time_changed,
     )
 
-__all__ = ["MockConfigEntry", "async_fire_time_changed"]
+__all__ = ["MockConfigEntry", "async_fire_time_changed", "device_identifiers"]
+
+
+def device_identifiers(device_info):
+    """Read identifiers from old dict and newer dataclass DeviceInfo objects."""
+    if isinstance(device_info, dict):
+        return device_info["identifiers"]
+    return device_info.identifiers
