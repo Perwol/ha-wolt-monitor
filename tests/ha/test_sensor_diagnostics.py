@@ -2,7 +2,7 @@ import importlib
 from datetime import UTC, datetime
 from unittest.mock import AsyncMock
 
-from ha_helpers import MockConfigEntry
+from ha_helpers import MockConfigEntry, device_identifiers
 
 from custom_components.wolt_monitor.api import OrderResult
 from custom_components.wolt_monitor.auth import TokenReply
@@ -44,8 +44,14 @@ async def test_sensor_identity_availability_and_allowlisted_diagnostics(hass):
     assert all(e.available for e in entities[:-1])
     assert not entities[-1].available
     assert entities[0].unique_id == entry.entry_id + "_latest_order_status"
-    assert entities[0].device_info["identifiers"] == {("wolt_monitor", entry.entry_id)}
-    assert "manufacturer" not in entities[0].device_info
+    assert device_identifiers(entities[0].device_info) == {("wolt_monitor", entry.entry_id)}
+    device_info = entities[0].device_info
+    if isinstance(device_info, dict):
+        assert "manufacturer" not in device_info
+    else:
+        from homeassistant.helpers.typing import Undefined
+
+        assert device_info.manufacturer is Undefined
     report = await diag.async_get_config_entry_diagnostics(hass, entry)
     assert set(report) == {"integration", "configuration", "runtime", "entities"}
     assert set(report["runtime"]) == {
