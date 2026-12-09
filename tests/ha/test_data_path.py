@@ -3,7 +3,7 @@
 from unittest.mock import patch
 
 import pytest
-from ha_helpers import MockConfigEntry
+from ha_helpers import MockConfigEntry, device_identifiers
 from test_data_api import details
 from test_data_transport import GetSession
 from test_transport import Response
@@ -162,7 +162,10 @@ async def test_distance_exists_from_empty_http_setup_through_tracking_and_reload
             assert distance.unique_id == f"{entry.entry_id}_{key}"
             assert (
                 len(
-                    {frozenset(e.device_info["identifiers"]) for e in coordinator.entities.values()}
+                    {
+                        frozenset(device_identifiers(e.device_info))
+                        for e in coordinator.entities.values()
+                    }
                 )
                 == 1
             )

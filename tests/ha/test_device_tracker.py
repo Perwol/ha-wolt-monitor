@@ -3,7 +3,7 @@
 from unittest.mock import patch
 
 import pytest
-from ha_helpers import MockConfigEntry
+from ha_helpers import MockConfigEntry, device_identifiers
 from homeassistant.components.device_tracker import SourceType
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
@@ -85,7 +85,7 @@ async def test_position_always_registered_and_same_http_courier_reaches_ha(hass)
             assert tracker.state_attributes["source_type"] == SourceType.GPS
             assert "latitude" not in tracker.state_attributes
             assert "longitude" not in tracker.state_attributes
-            assert tracker.device_info["identifiers"] == {("wolt_monitor", entry.entry_id)}
+            assert device_identifiers(tracker.device_info) == {("wolt_monitor", entry.entry_id)}
             assert len(er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)) == 8
             assert len(dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)) == 1
             assert hass.states.get(ENTITY_ID).state == "unavailable"
